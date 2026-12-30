@@ -80,3 +80,34 @@ N170 G00 X0 Y0 Z2
 N180 M05
 N190 M09
 N200 M02 
+--------------------------------------------------------------------------
+#MATLAB
+clc;
+clear;
+close all;
+T_init=30;
+T_out=35;
+R=0.005;
+C=200000;
+Q_cool=1500;
+t_switch=7200;
+t_end=21600;
+dt=60;
+t=(0:dt:t_end)';
+N=length(t)-1;
+u=double(t(1:N)>=t_switch);
+T=zeros(N+1,1);
+T(1)=T_init;
+for k=1:N
+    Q_ent=(T_out-T(k))/R;
+    Q_remove=Q_cool*u(k);
+    Q_net=Q_ent-Q_remove;
+    dTdt=Q_net/C;
+    T(k+1)=T(k)+dt*dTdt;
+end
+figure;
+plot(t/3600,T);
+ylabel('Indoor temperature (°C)');
+xlabel('Time (hours)');
+grid on;
+---------------------------------------------------------------------------------------
